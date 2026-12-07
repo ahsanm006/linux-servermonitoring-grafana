@@ -398,7 +398,7 @@ Do not deliberately overload a production machine just to test a CPU alert. Use 
 
 I ran `stress-ng` for **10 minutes** on my Linux Mint machine with the alert threshold set to **75%**. The CPU graph shows the load rising and then dropping once the test was over.
 
-![Grafana CPU usage graph showing the sustained load and the drop after the stress test](screenshots/cpu-stress-test.webp)
+![Grafana CPU usage graph showing the sustained load and the drop after the stress test](screenshots/cpu-stress-test.png  )
 
 Grafana recorded these state changes on 7 December 2026. The times are as shown in Grafana's alert history.
 
@@ -408,16 +408,16 @@ Grafana recorded these state changes on 7 December 2026. The times are as shown 
 | 23:02:30 | Alerting | 96.37% |
 | 23:07:30 | Normal | 56.77% |
 
-![Grafana alert history showing the rule going from Pending to Alerting and back to Normal](screenshots/cpu-alert-history.webp)
+![Grafana alert history showing the rule going from Pending to Alerting and back to Normal](screenshots/cpu-alert-history.png)
 
 I received both notifications at the configured email address. The inbox shows the firing email at 23:03 and the resolved email at 23:08. That confirmed the rule could notify me when the CPU was under load and let me know when it cleared.
 
 <details>
 <summary>Firing and resolved emails</summary>
 
-![Grafana firing email showing CPU utilisation at 96.37%](screenshots/cpu-alert-email.webp)
+![Grafana firing email showing CPU utilisation at 96.37%](screenshots/cpu-alert-email.png)
 
-![Grafana resolved email showing CPU utilisation back below the 75% threshold](screenshots/cpu-resolved-email.webp)
+![Grafana resolved email showing CPU utilisation back below the 75% threshold](screenshots/cpu-resolved-email.png)
 
 </details>
 
