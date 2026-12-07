@@ -1,8 +1,8 @@
 # Linux Server Monitoring with Grafana Cloud
 
-A Linux host-monitoring project built on **Linux Mint**, **Grafana Alloy**, **Prometheus Node Exporter**, and **Grafana Cloud**. The project configures host metrics and system-log collection, forwards telemetry to Grafana Cloud, and uses dashboards and alert rules to monitor system health.
+I set this up on my Linux Mint machine so I could check how it was doing and get an email when CPU usage stayed above **75%**. Prometheus Node Exporter exposes the host metrics. Grafana Alloy runs as a systemd service and sends those metrics and the system logs to Grafana Cloud.
 
-> **Project status:** The core monitoring project is complete. Grafana Alloy is installed as a systemd service and configured to collect and forward host telemetry. Grafana Cloud dashboards and a CPU-utilisation alert are part of the setup. Use the verification steps in this README to confirm live data ingestion and notification delivery in the target Grafana Cloud stack.
+I tested the alert by running `stress-ng` for **10 minutes**. I got one email when the alert fired and another after CPU usage dropped and the alert cleared. [See how the test went](#66-cpu-alert-test-results).
 
 ---
 
@@ -228,6 +228,10 @@ Avoid publishing the full configuration without checking it for embedded secrets
 
 The project uses dashboards to monitor host performance and storage.
 
+![Grafana dashboard showing CPU and memory usage on the Linux host](screenshots/CPU%2BMem.png)
+
+[Disk and network dashboard](screenshots/Disk%2BNet.png) · [Grafana dashboard export](linux-monitoring-dashboard.json)
+
 ### CPU and system
 
 Use this as the main host overview. Depending on the dashboard version and available metrics, it can show:
@@ -258,7 +262,7 @@ The exact panels and metric availability depend on the dashboard version and the
 
 ## 5. Alert configuration
 
-The initial CPU alert is intended to warn when CPU utilisation exceeds **80%**.
+The CPU alert warns when CPU utilisation exceeds **75%**.
 
 ### Query and expressions
 
@@ -278,13 +282,13 @@ The initial CPU alert is intended to warn when CPU utilisation exceeds **80%**.
 
    - Condition: `Is above`
 
-   - Value: `80`
+   - Value: `75`
 
 4. Set the threshold expression as the alert condition.
 
 5. Preview the rule and save it.
 
-The Reduce expression selects the latest query value. The Threshold expression evaluates whether that value is above 80.
+The Reduce expression selects the latest query value. The Threshold expression evaluates whether that value is above 75.
 
 > **Important:** Confirm that query `A` really returns a percentage. A raw CPU counter or a value on a 0–1 scale requires a different query or threshold.
 
@@ -389,6 +393,33 @@ Open **Explore**, select the Loki data source, and query the labels available fo
 - Only then consider the notification workflow tested.
 
 Do not deliberately overload a production machine just to test a CPU alert. Use Grafana's preview/test features or a controlled, brief test on a non-critical machine.
+
+### 6.6 CPU alert test results
+
+I ran `stress-ng` for **10 minutes** on my Linux Mint machine with the alert threshold set to **75%**. The CPU graph shows the load rising and then dropping once the test was over.
+
+![Grafana CPU usage graph showing the sustained load and the drop after the stress test](screenshots/cpu-stress-test.webp)
+
+Grafana recorded these state changes on 7 December 2026. The times are as shown in Grafana's alert history.
+
+| Time | Alert state | CPU utilisation |
+| --- | --- | ---: |
+| 22:57:30 | Pending | 91.36% |
+| 23:02:30 | Alerting | 96.37% |
+| 23:07:30 | Normal | 56.77% |
+
+![Grafana alert history showing the rule going from Pending to Alerting and back to Normal](screenshots/cpu-alert-history.webp)
+
+I received both notifications at the configured email address. The inbox shows the firing email at 23:03 and the resolved email at 23:08. That confirmed the rule could notify me when the CPU was under load and let me know when it cleared.
+
+<details>
+<summary>Firing and resolved emails</summary>
+
+![Grafana firing email showing CPU utilisation at 96.37%](screenshots/cpu-alert-email.webp)
+
+![Grafana resolved email showing CPU utilisation back below the 75% threshold](screenshots/cpu-resolved-email.webp)
+
+</details>
 
 ## 7. Troubleshooting
 
@@ -502,23 +533,14 @@ Use this checklist to verify the project before considering a deployment complet
 
 ## 10. Environment-specific reference
 
-The following details describe the environment used while creating this project. Treat them as environment-specific, not universal defaults. Machine-specific identifiers and tenant details are intentionally omitted from this public-facing README.
+The following details describe the environment used while creating this project. Treat them as environment-specific, not universal defaults. The table omits machine-specific identifiers and tenant details.
 
 | Item | Value |
-
 |---|---|
-
 | Host OS | Linux Mint |
-
 | Alloy service | `alloy.service` |
-
 | Alloy configuration | `/etc/alloy/config.alloy` |
-
 | Environment file | `/etc/systemd/system/alloy.service.d/alloy.env` |
-
 | Systemd drop-in | `/etc/systemd/system/alloy.service.d/env.conf` |
-
 | Metrics endpoint region | Grafana Cloud `ap-south-1` |
-
 | Scrape interval from setup | `60s` |
-
