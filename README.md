@@ -1,9 +1,10 @@
 # Linux Server Monitoring with Grafana Cloud
 
-I set this up on my Linux Mint machine so I could check how it was doing and get an email when CPU usage stayed above **75%**. Prometheus Node Exporter exposes the host metrics. Grafana Alloy runs as a systemd service and sends those metrics and the system logs to Grafana Cloud.
+I set this up on my Linux Mint machine so I could check how it was doing and get an email when CPU usage stayed above **75%**. Prometheus Node Exporter exposes the host metrics. Grafana Alloy runs as a systemd service. It collects the host metrics itself with its built-in node exporter, tails the system logs, and sends both to Grafana Cloud.
 
 I tested the alert by running `stress-ng` for **10 minutes**. I got one email when the alert fired and another after CPU usage dropped and the alert cleared. [See how the test went](#66-cpu-alert-test-results).
 
+The agent and the alert rule are switched off between test sessions to avoid NoData alerts. To run it again: 'sudo systemctl start alloy', then resume the rule in Grafana.
 ---
 
 ## 1. Architecture
@@ -288,6 +289,9 @@ The CPU alert warns when CPU utilisation exceeds **75%**.
 
 5. Preview the rule and save it.
 
+The rule is evaluated every minute and has a **pending period of 5 minutes*. CPU has to stay above 75% for the whole 5 minutes before the alert fires, so a short spike doesn't send an email. 
+My first test only ran for 5 minutes, so the alert reached Pending and went back to Normal without firing.
+
 The Reduce expression selects the latest query value. The Threshold expression evaluates whether that value is above 75.
 
 > **Important:** Confirm that query `A` really returns a percentage. A raw CPU counter or a value on a 0–1 scale requires a different query or threshold.
@@ -398,7 +402,7 @@ Do not deliberately overload a production machine just to test a CPU alert. Use 
 
 I ran `stress-ng` for **10 minutes** on my Linux Mint machine with the alert threshold set to **75%**. The CPU graph shows the load rising and then dropping once the test was over.
 
-![Grafana CPU usage graph showing the sustained load and the drop after the stress test](screenshots/cpu-stress-test.png  )
+![Grafana CPU usage graph showing the sustained load and the drop after the stress test](screenshots/cpu-stress-test.png)
 
 Grafana recorded these state changes on 7 December 2026. The times are as shown in Grafana's alert history.
 
@@ -511,29 +515,29 @@ If Grafana reports that the recipient email is not permitted or is not a member 
 
 Use this checklist to verify the project before considering a deployment complete:
 
-- [ ] Alloy is installed and enabled as a systemd service.
+- [x] Alloy is installed as a systemd service.
 
-- [ ] Alloy starts successfully after reboot.
+- [x] Alloy starts successfully after reboot.
 
-- [ ] Credentials are stored securely and accepted by Grafana Cloud.
+- [x] Credentials are stored securely and accepted by Grafana Cloud.
 
-- [ ] Prometheus metrics are visible in Grafana Cloud Explore.
+- [x] Prometheus metrics are visible in Grafana Cloud Explore.
 
 - [ ] Loki logs are visible in Grafana Cloud Explore.
 
-- [ ] CPU and system dashboard displays host data.
+- [x] CPU and system dashboard displays host data.
 
-- [ ] Filesystem and disks dashboard displays storage data.
+- [x] Filesystem and disks dashboard displays storage data.
 
-- [ ] CPU alert evaluates the intended percentage query and threshold.
+- [x] CPU alert evaluates the intended percentage query and threshold.
 
-- [ ] Contact point saves successfully and a test notification is received, if email notifications are required.
+- [x] A test notification and a real alert notification were received.
 
-- [ ] Setup and troubleshooting steps are documented without secrets.
+- [x] Setup and troubleshooting steps are documented without secrets.
 
 ## 10. Environment-specific reference
 
-The following details describe the environment used while creating this project. Treat them as environment-specific, not universal defaults. The table omits machine-specific identifiers and tenant details.
+The following details describe the environment used while creating this project. Treat them as environment-specific, not universal defaults.
 
 | Item | Value |
 |---|---|
