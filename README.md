@@ -1,5 +1,7 @@
 # Linux Server Monitoring with Grafana Cloud
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 I set this up on my Linux Mint machine so I could check how it was doing and get an email when CPU usage stayed above **75%**. Prometheus Node Exporter exposes the host metrics. Grafana Alloy runs as a systemd service. It collects the host metrics itself with its built-in node exporter, tails the system logs, and sends both to Grafana Cloud.
 
 I tested the alert by running `stress-ng` for **10 minutes**. I got one email when the alert fired and another after CPU usage dropped and the alert cleared. [See how the test went](#66-cpu-alert-test-results).
